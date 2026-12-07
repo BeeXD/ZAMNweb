@@ -1,11 +1,21 @@
+/* Bricolage Grotesque, SIL Open Font License 1.1. Served from here, so the site loads nothing from other hosts. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url(fonts/bricolage.ttf) format("truetype");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
 :root {
-  --paper: #f4effa;
-  --ink: #1e1530;
-  --ink-2: #5b4e73;
-  --wall: #1e1530;
-  --on-wall: #ede6fa;
-  --accent: #c2188a;
-  --focus: #ff4fd8;
+  --paper: #f3f3f0;
+  --ink: #0e0e10;
+  --ink-2: #5c5c66;
+  --wall: #141418;
+  --on-wall: #f5f5f0;
+  --accent: #0e0e10;
+  --on-accent: #d4ff3f;
+  --focus: #8b6bff;
   /* Home-screen grid: one launcher cell, and the gaps between cells (rows leave room for labels). */
   --cell: 84px;
   --gx: 16px;
@@ -112,7 +122,7 @@ dialog {
   color: var(--ink);
 }
 
-dialog::backdrop { background: rgb(30 21 48 / .62); }
+dialog::backdrop { background: rgb(14 14 16 / .62); }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: rise .22s ease-out; }
@@ -129,7 +139,7 @@ dialog::backdrop { background: rgb(30 21 48 / .62); }
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: rgb(30 21 48 / .08);
+  background: rgb(14 14 16 / .08);
   color: var(--ink);
   font-size: 24px;
   line-height: 1;
@@ -180,7 +190,7 @@ dd { margin: 0; font-weight: 600; }
   padding: 14px 22px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
 }
@@ -189,9 +199,9 @@ dd { margin: 0; font-weight: 600; }
 
 .hint { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; }
 
-.code { margin-top: 28px; border-top: 1px solid rgb(30 21 48 / .12); }
+.code { margin-top: 28px; border-top: 1px solid rgb(14 14 16 / .12); }
 
-details { position: relative; border-bottom: 1px solid rgb(30 21 48 / .12); }
+details { position: relative; border-bottom: 1px solid rgb(14 14 16 / .12); }
 details[hidden] { display: none; }
 
 summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
@@ -201,7 +211,7 @@ summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
   top: 10px;
   right: 0;
   padding: 4px 14px;
-  border: 1px solid rgb(30 21 48 / .2);
+  border: 1px solid rgb(14 14 16 / .2);
   border-radius: 999px;
   background: none;
   color: var(--ink);
@@ -234,3 +244,11 @@ pre {
   .stage { --cell: calc((100vw - 100px) / 4); width: 100%; padding: 16px 0; display: grid; place-items: center; }
   .info h2 { font-size: 28px; }
 }
+
+/* Privacy policy: plain reading column. */
+.policy { max-width: 720px; }
+.policy h2 { margin: 40px 0 8px; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
+.policy p, .policy li { max-width: 64ch; }
+.policy ul { padding-left: 1.2em; }
+.policy li { margin-bottom: 8px; }
+.policy a, footer a { color: inherit; text-underline-offset: 3px; }
