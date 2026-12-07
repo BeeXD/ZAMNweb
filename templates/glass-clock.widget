@@ -1,0 +1,35 @@
+{
+  "order": 1,
+  "name": "Glass clock",
+  "description": "Frosted-glass panel over soft colour. Tap it to update the time.",
+  "size": { "cols": 4, "rows": 2 },
+  "mode": "live",
+  "refreshMinutes": 15
+}
+=== html
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="glass" data-action="refresh">
+  <div id="t">--:--</div>
+  <div id="d"></div>
+</div>
+=== css
+.bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#20163a}
+.bg i{position:absolute;border-radius:50%;filter:blur(8vmin)}
+.b1{width:70vmin;height:70vmin;left:-10vmin;top:-25vmin;background:#ff4fd8}
+.b2{width:80vmin;height:80vmin;right:-10vmin;bottom:-40vmin;background:#20e3ff}
+.b3{width:50vmin;height:50vmin;left:40%;top:15%;background:#7b5cff}
+.glass{position:absolute;inset:6vmin;box-sizing:border-box;border-radius:20px;padding:0 9vmin;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  color:#fff;font-family:system-ui,-apple-system,sans-serif;
+  display:flex;flex-direction:column;justify-content:center}
+#t{font-size:min(34vmin,20vw);font-weight:700;letter-spacing:-.02em;line-height:1;
+  font-variant-numeric:tabular-nums}
+#d{font-size:min(9vmin,6vw);font-weight:500;opacity:.85;margin-top:2vmin}
+=== js
+var now = new Date();
+document.getElementById('t').textContent =
+  now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+document.getElementById('d').textContent =
+  now.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});

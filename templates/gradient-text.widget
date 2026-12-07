@@ -1,0 +1,25 @@
+{
+  "order": 7,
+  "name": "Gradient text",
+  "description": "Animated word with a colour sweep. Change ZAMN! to anything.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "animated",
+  "frameCount": 12,
+  "frameIntervalMs": 100
+}
+=== html
+<div class="wrap">
+  <h1 class="grad">ZAMN!</h1>
+  <div class="sub" data-action="open-app">tap to edit</div>
+</div>
+=== css
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:24px;background:#120a24;font-family:system-ui,sans-serif}
+.grad{margin:0;font-size:min(22vw,40vh);font-weight:900;
+  background:linear-gradient(90deg,#ff4fd8,#7b5cff,#20e3ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:hue 1.2s linear infinite, bob 1.2s ease-in-out infinite}
+.sub{color:#fff;font-size:min(7vw,10vh);margin-top:4px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes hue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}

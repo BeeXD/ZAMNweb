@@ -1,0 +1,44 @@
+{
+  "order": 9,
+  "name": "Battery and date",
+  "description": "Battery ring that turns red at 20%, with today's date.",
+  "size": { "cols": 4, "rows": 2 },
+  "mode": "live",
+  "refreshMinutes": 30
+}
+=== html
+<div class="card">
+  <div class="ring">
+    <svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9"/>
+      <circle id="arc" cx="18" cy="18" r="15.9"/></svg>
+    <span id="pct">--%</span>
+  </div>
+  <div class="info">
+    <div id="day"></div><div id="date"></div><div id="chg"></div>
+  </div>
+</div>
+=== css
+.card{height:100%;box-sizing:border-box;padding:6vmin;display:flex;align-items:center;
+  justify-content:center;gap:6vmin;border-radius:24px;background:#f6f3ea;color:#1b1b1b;
+  font-family:system-ui,sans-serif}
+@media (max-aspect-ratio: 3/2){.card{flex-direction:column;text-align:center;gap:2vmin} .ring{height:36vmin}}
+.ring{position:relative;height:min(48vmin,140px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:3.2}
+.bg{stroke:#ddd6c4} #arc{stroke:#2f9e5b;stroke-linecap:round}
+#pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:11vmin}
+#day{font-size:10vmin;font-weight:800} #date{font-size:7vmin;opacity:.7}
+#chg{font-size:5.5vmin;margin-top:1vmin;opacity:.6}
+=== js
+var b = window.Android ? Android.getBattery() : 50;
+var c = window.Android ? Android.isCharging() : false;
+var arc = document.getElementById('arc');
+var len = 2 * Math.PI * 15.9;
+arc.style.strokeDasharray = (len * b / 100) + ' ' + len;
+if (b <= 20) arc.style.stroke = '#d64545';
+document.getElementById('pct').textContent = b + '%';
+var d = new Date();
+document.getElementById('day').textContent = d.toLocaleDateString(undefined,{weekday:'long'});
+document.getElementById('date').textContent = d.toLocaleDateString(undefined,{month:'long',day:'numeric'});
+document.getElementById('chg').textContent = c ? 'Charging' : 'On battery';

@@ -1,0 +1,43 @@
+{
+  "order": 2,
+  "name": "Dice",
+  "description": "Two dice. Press Roll for a new throw.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "static"
+}
+=== html
+<div class="w">
+  <div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+  <div class="sum" id="sum"></div>
+  <div class="btn" data-action="tap:roll">Roll</div>
+</div>
+=== css
+.w{position:absolute;inset:0;box-sizing:border-box;padding:6vmin;border-radius:22px;background:#0f3d2e;
+  color:#eafff4;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3vmin}
+.dice{flex:1;min-height:0;display:flex;gap:6vmin;align-items:center}
+.die{height:min(34vmin,100%);aspect-ratio:1;box-sizing:border-box;padding:12%;border-radius:18%;
+  background:#fffdf6;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:6%}
+.die i{border-radius:50%}
+.die i.on{background:#14221c}
+.sum{font-size:clamp(10px,5vmin,15px);font-weight:600;opacity:.75}
+.btn{width:100%;height:22%;flex:none;display:grid;place-items:center;border-radius:14px;
+  background:#2fd18a;color:#06261a;font-weight:800;font-size:clamp(12px,6vmin,20px)}
+=== js
+// Which of the 9 spots (0-8, left to right, top to bottom) show a pip for each face.
+var FACES = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
+function draw(id, n) {
+  var h = '';
+  for (var i = 0; i < 9; i++) h += '<i class="' + (FACES[n].indexOf(i) >= 0 ? 'on' : '') + '"></i>';
+  document.getElementById(id).innerHTML = h;
+}
+function roll() { return 1 + Math.floor(Math.random() * 6); }
+
+var s = {a: 6, b: 6};
+try { s = JSON.parse(Android.getState()) || s; } catch (e) {}
+if (window.zamnTap === 'roll') {
+  s = {a: roll(), b: roll()};
+  Android.setState(JSON.stringify(s));
+}
+draw('d1', s.a);
+draw('d2', s.b);
+document.getElementById('sum').textContent = 'Total ' + (s.a + s.b);

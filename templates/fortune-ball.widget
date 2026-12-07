@@ -1,0 +1,36 @@
+{
+  "order": 5,
+  "name": "Fortune ball",
+  "description": "Ask a yes-or-no question, press Shake, get an answer.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "static"
+}
+=== html
+<div class="w">
+  <div class="ball"><div class="win"><span id="a"></span></div></div>
+  <div class="btn" data-action="tap:shake">Shake</div>
+</div>
+=== css
+.w{position:absolute;inset:0;box-sizing:border-box;padding:5vmin;border-radius:22px;background:#1b1030;
+  font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4vmin}
+.ball{flex:1;min-height:0;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#55556a,#0a0a0d 62%)}
+.win{width:60%;aspect-ratio:1;border-radius:50%;background:#101a5c;display:grid;place-items:center;
+  text-align:center;box-shadow:inset 0 0 0 2px #2a3aa8}
+#a{color:#cfe0ff;font-size:clamp(8px,4.6vmin,15px);font-weight:700;line-height:1.15;padding:10%;
+  text-transform:uppercase}
+.btn{width:100%;height:22%;flex:none;display:grid;place-items:center;border-radius:14px;
+  background:#7b5cff;color:#fff;font-weight:700;font-size:clamp(12px,6vmin,20px)}
+=== js
+var ANSWERS = ['It is certain', 'Without a doubt', 'Yes', 'Most likely', 'Signs point to yes',
+  'Ask again later', 'Cannot say now', 'Try again', "Don't count on it", 'My sources say no',
+  'Very doubtful', 'No'];
+var s = {};
+try { s = JSON.parse(Android.getState() || '{}'); } catch (e) {}
+if (window.zamnTap === 'shake') {
+  var i;
+  do { i = Math.floor(Math.random() * ANSWERS.length); } while (i === s.i); // never the same twice
+  s.i = i;
+  Android.setState(JSON.stringify(s));
+}
+document.getElementById('a').textContent = s.i == null ? 'Ask, then shake' : ANSWERS[s.i];

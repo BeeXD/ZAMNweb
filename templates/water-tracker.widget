@@ -1,0 +1,50 @@
+{
+  "order": 3,
+  "name": "Water tracker",
+  "description": "Count glasses with the − and + buttons, right on the home screen. Starts again each day.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "static"
+}
+=== html
+<div class="w">
+  <div class="top">💧 Water today</div>
+  <div class="count"><span id="n">0</span><small id="goal"></small></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="msg" id="msg"></div>
+  <div class="btns">
+    <div class="btn" data-action="tap:minus">−</div>
+    <div class="btn" data-action="tap:plus">+</div>
+  </div>
+</div>
+=== css
+.w{position:absolute;inset:0;box-sizing:border-box;padding:6vmin;border-radius:20px;
+  background:#0f172a;color:#fff;font-family:system-ui,sans-serif;
+  display:flex;flex-direction:column;gap:2vmin}
+.top{font-size:6vmin;font-weight:600;opacity:.8}
+.count{font-size:22vmin;font-weight:800;line-height:1}
+.count small{font-size:6vmin;font-weight:600;opacity:.6}
+.bar{height:3vmin;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+#fill{height:100%;width:0;border-radius:inherit;background:#38bdf8}
+.msg{font-size:5vmin;opacity:.75}
+/* Bottom quarter, two halves: each button covers two of the widget's 4x4 tap cells. */
+.btns{margin-top:auto;display:flex;gap:4%;height:22%}
+.btn{flex:1;display:grid;place-items:center;border-radius:14px;
+  background:rgba(56,189,248,.18);color:#7dd3fc;font-size:12vmin;font-weight:700}
+=== js
+var GOAL = 8;
+var today = new Date().toDateString();
+
+// Saved state survives taps, refreshes and reboots; each widget has its own.
+var s = {};
+try { s = JSON.parse(Android.getState() || '{}'); } catch (e) {}
+if (s.day !== today) s = {day: today, n: 0}; // new day: start again
+
+// window.zamnTap is the button that was pressed (null on a normal render).
+if (window.zamnTap === 'plus') s.n = Math.min(s.n + 1, 99);
+if (window.zamnTap === 'minus') s.n = Math.max(s.n - 1, 0);
+Android.setState(JSON.stringify(s));
+
+document.getElementById('n').textContent = s.n;
+document.getElementById('goal').textContent = ' / ' + GOAL + ' glasses';
+document.getElementById('fill').style.width = Math.min(100, s.n / GOAL * 100) + '%';
+document.getElementById('msg').textContent = s.n >= GOAL ? 'Goal reached 🎉' : (GOAL - s.n) + ' to go';

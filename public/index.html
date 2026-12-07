@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widgets for ZamnLAUNCHER</title>
+<meta name="description" content="Home-screen widgets made with HTML, CSS and JS. Try them here, then add them to ZamnLAUNCHER in one tap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <h1>Widgets for ZamnLAUNCHER</h1>
+    <p>Every widget here is running. Press its buttons, then tap anywhere else on it to see how it's made and add it to your phone.</p>
+  </header>
+
+  <main class="home" aria-label="Widget templates">
+    <div class="status" aria-hidden="true"><span id="clock"></span><span>76%</span></div>
+    <ul class="board" id="board"></ul>
+    <p class="board-msg" id="board-msg" hidden></p>
+  </main>
+
+  <footer>
+    <p>Adding a widget needs ZamnLAUNCHER on an Android phone. Each widget is plain HTML, CSS and JS, so you can change anything after adding it.</p>
+  </footer>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <div class="sheet-top">
+      <div class="stage" id="stage"></div>
+      <div class="info">
+        <h2 id="sheet-title"></h2>
+        <p id="sheet-desc"></p>
+        <dl id="facts"></dl>
+        <p class="warn" id="warn" hidden></p>
+        <a class="add" id="add">Add to ZamnLAUNCHER</a>
+        <p class="hint" id="hint"></p>
+      </div>
+    </div>
+    <div class="code">
+      <details id="code-html"><summary>HTML</summary><button class="copy" data-copy="html">Copy</button><pre><code></code></pre></details>
+      <details id="code-css"><summary>CSS</summary><button class="copy" data-copy="css">Copy</button><pre><code></code></pre></details>
+      <details id="code-js"><summary>JS</summary><button class="copy" data-copy="js">Copy</button><pre><code></code></pre></details>
+    </div>
+  </div>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>

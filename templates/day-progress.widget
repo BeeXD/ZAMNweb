@@ -1,0 +1,37 @@
+{
+  "order": 4,
+  "name": "Day progress",
+  "description": "How much of today, this week and this year has gone.",
+  "size": { "cols": 4, "rows": 1 },
+  "mode": "live",
+  "refreshMinutes": 30
+}
+=== html
+<div class="w" data-action="refresh">
+  <div class="row"><span>Today</span><div class="bar"><i id="pd"></i></div><b id="vd"></b></div>
+  <div class="row"><span>Week</span><div class="bar"><i id="pw"></i></div><b id="vw"></b></div>
+  <div class="row"><span>Year</span><div class="bar"><i id="py"></i></div><b id="vy"></b></div>
+</div>
+=== css
+.w{position:absolute;inset:0;box-sizing:border-box;padding:8vh 6vw;border-radius:22px;
+  background:#fff4d6;color:#3b2a00;font-family:system-ui,sans-serif;
+  display:flex;flex-direction:column;justify-content:space-around}
+.row{display:flex;align-items:center;gap:3vw;font-size:clamp(10px,14vh,18px);font-weight:700}
+.row span{width:3.6em}
+.bar{flex:1;height:.55em;border-radius:99px;background:rgba(59,42,0,.14);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:#e8590c}
+.row b{width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+=== js
+var now = new Date();
+var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+var day = (now - midnight) / 864e5;
+var week = ((now.getDay() + 6) % 7 + day) / 7; // weeks start on Monday
+var y0 = new Date(now.getFullYear(), 0, 1), y1 = new Date(now.getFullYear() + 1, 0, 1);
+var year = (now - y0) / (y1 - y0);
+function show(k, v) {
+  document.getElementById('p' + k).style.width = v * 100 + '%';
+  document.getElementById('v' + k).textContent = Math.floor(v * 100) + '%';
+}
+show('d', day);
+show('w', week);
+show('y', year);

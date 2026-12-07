@@ -1,0 +1,38 @@
+{
+  "order": 8,
+  "name": "Weather",
+  "description": "Current temperature from Open-Meteo, no API key needed. Set LAT and LON to your city.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "live",
+  "refreshMinutes": 30,
+  "allowNetwork": true
+}
+=== html
+<div class="w" data-action="refresh">
+  <div id="temp">--°</div>
+  <div id="desc">loading…</div>
+  <div id="upd"></div>
+</div>
+=== css
+.w{height:100%;box-sizing:border-box;padding:8vmin;border-radius:24px;color:#fff;
+  font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(160deg,#2a6fdb,#0d2b66)}
+#temp{font-size:30vmin;font-weight:800;line-height:1}
+#desc{font-size:9vmin;margin-top:2vmin}
+#upd{font-size:6vmin;opacity:.6;margin-top:3vmin}
+=== js
+var LAT = 52.52, LON = 13.41; // Berlin; change to your city
+var CODES = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',
+  51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',
+  71:'Snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Showers',95:'Thunderstorm'};
+// The widget renderer waits for this promise; if it rejects, the widget keeps its last frame.
+window.zamnReady = fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT +
+    '&longitude=' + LON + '&current=temperature_2m,weather_code')
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function (d) {
+    document.getElementById('temp').textContent = Math.round(d.current.temperature_2m) + '°';
+    document.getElementById('desc').textContent = CODES[d.current.weather_code] || 'Weather';
+    var t = new Date();
+    document.getElementById('upd').textContent = 'updated ' +
+      t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0');
+  });
