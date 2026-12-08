@@ -1,16 +1,14 @@
 {
   "order": 6,
   "name": "Digital clock",
-  "description": "Big time and date. Tap the time to bring it up to date.",
+  "description": "Big time and date that tick on your home screen.",
   "size": { "cols": 2, "rows": 2 },
-  "mode": "live",
-  "refreshMinutes": 15
+  "mode": "static"
 }
 === html
 <div class="clock">
-  <div id="time" data-action="refresh">--:--</div>
-  <div id="date"></div>
-  <div class="hint">tap time to refresh</div>
+  <div id="time" data-clock="time">--:--</div>
+  <div id="date" data-clock="EEEE, MMM d"></div>
 </div>
 === css
 .clock{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;
@@ -18,7 +16,6 @@
   color:#f4f1ff;font-family:system-ui,sans-serif}
 #time{font-size:min(26vw,48vh);font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
 #date{font-size:min(7vw,11vh);opacity:.8;margin-top:2px}
-.hint{font-size:min(5vw,8vh);opacity:.4;margin-top:6px}
 === js
 function pad(n){return n<10?'0'+n:''+n}
 var d=new Date();

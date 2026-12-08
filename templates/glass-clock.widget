@@ -1,16 +1,15 @@
 {
   "order": 1,
   "name": "Glass clock",
-  "description": "Frosted-glass panel over soft colour. Tap it to update the time.",
+  "description": "Frosted-glass panel over soft colour, with a ticking clock.",
   "size": { "cols": 4, "rows": 2 },
-  "mode": "live",
-  "refreshMinutes": 15
+  "mode": "static"
 }
 === html
 <div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-<div class="glass" data-action="refresh">
-  <div id="t">--:--</div>
-  <div id="d"></div>
+<div class="glass">
+  <div id="t" data-clock="time">--:--</div>
+  <div id="d" data-clock="EEEE, MMMM d"></div>
 </div>
 === css
 .bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#20163a}

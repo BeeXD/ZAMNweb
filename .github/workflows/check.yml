@@ -1,0 +1,40 @@
+# Checks every pull request: the templates must build, and files under
+# templates/community/<user>/ may only be added or changed by that GitHub user.
+# Runs on pull_request (not pull_request_target), so code from forks gets no secrets or write access.
+name: Check templates
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Community folders match the pull request's author
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bad=0
+          while IFS= read -r f; do
+            case "$f" in
+              templates/community/*/*)
+                owner=$(echo "$f" | cut -d/ -f3)
+                if [ "${owner,,}" != "${AUTHOR,,}" ]; then
+                  echo "::error file=$f::Only @$owner can change files in templates/community/$owner/. Put yours in templates/community/$AUTHOR/."
+                  bad=1
+                fi ;;
+            esac
+          done < <(git diff --name-only "$BASE" HEAD)
+          exit $bad
+      - run: node build.mjs

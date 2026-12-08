@@ -1,0 +1,52 @@
+{
+  "order": 3,
+  "name": "Timer",
+  "description": "Countdown that ticks every second on your home screen. +1 min, +5 min, Reset.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "static"
+}
+=== html
+<div class="w">
+  <div class="label" id="label">Tap + to start</div>
+  <div class="time" id="t">0:00</div>
+  <div class="row">
+    <div class="btn" data-action="tap:add1">+1 min</div>
+    <div class="btn" data-action="tap:add5">+5 min</div>
+    <div class="btn alt" data-action="tap:reset">Reset</div>
+  </div>
+</div>
+=== css
+.w{position:absolute;inset:0;box-sizing:border-box;padding:6vmin;border-radius:22px;background:#2b1b0e;
+  color:#fff4e6;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:2vmin}
+.label{font-size:clamp(10px,6vmin,18px);font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden}
+.time{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  font-size:min(28vmin,20vw);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.row{height:22%;flex:none;display:flex;gap:2vmin}
+.btn{flex:1;display:grid;place-items:center;border-radius:14px;background:#ff9a3c;color:#2b1b0e;
+  font-weight:800;font-size:clamp(9px,4.6vmin,18px);white-space:nowrap}
+.btn.alt{background:rgba(255,244,230,.16);color:#fff4e6}
+=== js
+var Android = window.Android || { getState: function(){return this._s||''}, setState: function(v){this._s=v; return true} };
+var s = JSON.parse(Android.getState() || '{"end":0}');
+var now = Date.now();
+var from = Math.max(s.end, now); // adding to a finished timer starts from now
+if (window.zamnTap === 'add1') s.end = from + 60000;
+if (window.zamnTap === 'add5') s.end = from + 300000;
+if (window.zamnTap === 'reset') s.end = 0;
+Android.setState(JSON.stringify(s));
+
+var t = document.getElementById('t'), label = document.getElementById('label');
+function fmt(ms) {
+  var x = Math.max(0, Math.round(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60;
+  return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+if (s.end > now) {
+  // The home screen draws this element as a native countdown that ticks every second.
+  t.setAttribute('data-countdown', s.end);
+  t.textContent = fmt(s.end - now);
+  label.textContent = 'Ends ' + new Date(s.end).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  // Ticks in the full-screen view and the editor preview too.
+  setInterval(function () { t.textContent = fmt(s.end - Date.now()); }, 1000);
+} else {
+  label.textContent = s.end ? "Time's up" : 'Tap + to start';
+}

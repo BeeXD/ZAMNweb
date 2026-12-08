@@ -48,7 +48,23 @@ body {
   font-variation-settings: "opsz" 96;
 }
 
-.intro p { max-width: 50ch; margin: 0 0 44px; color: var(--ink-2); font-size: 19px; }
+.intro p { max-width: 50ch; margin: 0 0 28px; color: var(--ink-2); font-size: 19px; }
+
+.search {
+  display: block;
+  width: min(100%, 420px);
+  margin: 0 0 32px;
+  padding: 12px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+.slot[hidden] { display: none; }
+dd a { color: inherit; }
 
 /* The board is a phone home screen: widgets at their real span, name underneath. */
 .home {

@@ -84,6 +84,7 @@ function facts(t) {
     ['Internet', t.allowNetwork ? 'Uses the internet' : 'Works offline'],
   ];
   if (t.baseUrl) rows.push(['Runs as', new URL(t.baseUrl).host]);
+  rows.push(['Made by', t.author ? '@' + t.author : 'ZamnLAUNCHER']);
   return rows;
 }
 
@@ -95,7 +96,14 @@ function open(t) {
     const dt = document.createElement('dt');
     const dd = document.createElement('dd');
     dt.textContent = k;
-    dd.textContent = v;
+    if (k === 'Made by' && t.author) { // link to the contributor's GitHub profile
+      const a = document.createElement('a');
+      a.href = `https://github.com/${encodeURIComponent(t.author)}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = v;
+      dd.append(a);
+    } else dd.textContent = v;
     return [dt, dd];
   }));
   $('warn').hidden = !t.baseUrl;
@@ -145,6 +153,28 @@ const tick = () => { $('clock').textContent = new Date().toLocaleTimeString([], 
 tick();
 setInterval(tick, 15000);
 
+// Search: words match name, description or username; "@name" matches the username only.
+// The query lives in ?q= so a search (say, one person's widgets) can be shared as a link.
+const slots = []; // { li, t }
+function matches(t, q) {
+  if (q.startsWith('@')) return t.author.toLowerCase().includes(q.slice(1));
+  return `${t.name} ${t.description} ${t.author}`.toLowerCase().includes(q);
+}
+function search() {
+  const raw = $('q').value.trim();
+  const q = raw.toLowerCase();
+  let shown = 0;
+  for (const { li, t } of slots) shown += !(li.hidden = !!q && !matches(t, q));
+  const msg = $('board-msg');
+  msg.hidden = shown > 0 || !slots.length;
+  if (!msg.hidden) msg.textContent = `No widgets match “${raw}”.`;
+  const url = new URL(location.href);
+  if (raw) url.searchParams.set('q', raw); else url.searchParams.delete('q');
+  history.replaceState(null, '', url);
+}
+$('q').value = new URLSearchParams(location.search).get('q') || '';
+$('q').addEventListener('input', search);
+
 fetch('templates/index.json')
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((list) => {
@@ -160,8 +190,10 @@ fetch('templates/index.json')
       const f = mount(t, false);
       li.append(f.frame, label);
       $('board').append(li);
+      slots.push({ li, t });
       run(f);
     }
+    search();
     // ?t=<id> opens that widget's details: a link to share one widget.
     const linked = list.find((t) => t.id === new URLSearchParams(location.search).get('t'));
     if (linked) open(linked);

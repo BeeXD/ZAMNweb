@@ -9,6 +9,18 @@ node build.mjs        # templates/*.widget -> public/templates/*.json
 node serve.mjs        # http://localhost:8080 (emulator: http://10.0.2.2:8080)
 ```
 
+## Community widgets
+
+Anyone can add widgets with a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md). They live in
+`templates/community/<github-username>/<name>.widget`. The build sets `author` to the folder name
+(ignoring any `author` in the file), gives them the id `<username>--<name>`, and lists them after
+the official templates (their `order` is ignored). `.github/workflows/check.yml` runs on every pull
+request: it builds, and it fails if anyone but that user adds or changes files in a user's folder.
+Review the code before merging: templates run on the site (in a sandboxed iframe) and in the app.
+
+The site's search box matches name, description and username; `@name` matches the username only,
+and `?q=@name` links to one person's widgets. The app's gallery has the same search.
+
 ## Adding a template
 
 Make `templates/<id>.widget`. The file name is the id: lowercase letters, digits and `-`. The file
@@ -36,18 +48,18 @@ Then run `node build.mjs`. If a setting is wrong, the build stops and names the 
 |---|---|---|
 | `name` | required | 1–60 characters |
 | `description` | `""` | shown in the details |
-| `author` | `""` | |
+| `author` | `""` | set by the build: the community folder name, or empty for official templates |
 | `order` | 1000 | position on the board, lowest first (not exported) |
 | `size` | 2 × 2 | cells, 1–4 each way; the board shows it at this span |
 | `mode` | `static` | `static`, `animated` or `live` |
-| `refreshMinutes` | 30 | `live` only; the app clamps it to 15–240 |
+| `refreshMinutes` | 30 | `live` only; the app clamps it to 1–240 (under 15, it refreshes only while the screen is on) |
 | `frameCount`, `frameIntervalMs` | 12, 100 | `animated` only; the app clamps them to 2–48 and 30–1000 |
 | `transparentBackground` | `true` | |
 | `allowNetwork` | `false` | lets the widget use the internet |
 | `baseUrl` | `""` | an https page address the widget runs as; needs `allowNetwork` |
 
 The code runs exactly as in the app: the same page wrapper, `data-action` values, `window.zamnTap`
-and `Android.getState/setState`. See the app's README. In the browser, `Android.getBattery()`
+and `Android.getState/setState`. See [AI_PROMPT.md](AI_PROMPT.md). In the browser, `Android.getBattery()`
 returns 76 and saved state lasts until the page is reloaded.
 
 ## Hosting

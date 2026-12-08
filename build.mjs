@@ -1,6 +1,7 @@
 // node build.mjs
-// Turns every templates/<id>.widget into public/templates/<id>.json (the file the app imports)
-// and public/templates/index.json (the list the site shows). No dependencies.
+// Turns every templates/<id>.widget and templates/community/<github-user>/<id>.widget into
+// public/templates/<id>.json (the file the app imports) and public/templates/index.json (the list
+// the site and the app's gallery show). No dependencies.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const SRC = 'templates';
@@ -13,13 +14,29 @@ const fail = (file, msg) => { throw new Error(`${file}: ${msg}`); };
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
+// GitHub's rule for usernames: letters, digits and single hyphens, not at either end, 39 at most.
+const GITHUB_USER = /^(?=.{1,39}$)[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/;
+const widgets = (dir) => readdir(dir).then((l) => l.filter((f) => f.endsWith('.widget')).sort(), () => []);
+
+// Official templates first, then community ones, each with the author taken from its folder.
+const files = (await widgets(SRC)).map((f) => ({ path: `${SRC}/${f}`, file: f, author: '' }));
+for (const user of (await readdir(`${SRC}/community`).catch(() => [])).sort()) {
+  if (user.startsWith('.') || user === 'README.md') continue;
+  if (!GITHUB_USER.test(user)) fail(`community/${user}`, 'folder name must be your GitHub username');
+  for (const f of await widgets(`${SRC}/community/${user}`)) {
+    files.push({ path: `${SRC}/community/${user}/${f}`, file: `community/${user}/${f}`, author: user });
+  }
+}
+
 const all = [];
-for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.widget')).sort()) {
-  const id = file.slice(0, -'.widget'.length);
-  if (!/^[a-z0-9-]{1,40}$/.test(id)) fail(file, 'name files with lowercase letters, digits and -');
+for (const { path, file, author } of files) {
+  const name = file.split('/').pop().slice(0, -'.widget'.length);
+  if (!/^[a-z0-9-]{1,40}$/.test(name)) fail(file, 'name files with lowercase letters, digits and -');
+  // Community ids carry the username: "user--name". Usernames never contain "--", so ids can't clash.
+  const id = author ? `${author.toLowerCase()}--${name}` : name;
 
   // A .widget file: a JSON block of settings, then "=== html", "=== css" and "=== js" sections.
-  const [head, ...parts] = (await readFile(`${SRC}/${file}`, 'utf8'))
+  const [head, ...parts] = (await readFile(path, 'utf8'))
     .replace(/\r\n/g, '\n')
     .split(/^=== (html|css|js)[ \t]*$/m);
   const code = { html: '', css: '', js: '' };
@@ -34,7 +51,7 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.widget')).sor
     id,
     name: String(m.name ?? '').trim(),
     description: m.description ?? '',
-    author: m.author ?? '',
+    author, // the community folder; "" for official templates, whatever the file says
     size: { cols: m.size?.cols ?? 2, rows: m.size?.rows ?? 2 },
     mode: m.mode ?? 'static',
     refreshMinutes: m.refreshMinutes ?? 30,
@@ -56,9 +73,10 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.widget')).sor
   if (t.html.length + t.css.length + t.js.length > MAX_CODE) fail(file, 'html + css + js is over 256 KB');
 
   await writeFile(`${OUT}/${id}.json`, JSON.stringify(t, null, 2) + '\n');
-  all.push({ order: m.order ?? 1000, t });
+  // Only official templates choose their place; community ones follow, by username then file name.
+  all.push({ order: author ? Infinity : m.order ?? 1000, t });
 }
 
-// Board order: "order" in the settings (lower first), then file name.
-await writeFile(`${OUT}/index.json`, JSON.stringify(all.sort((a, b) => a.order - b.order).map((x) => x.t)));
+// Board order: "order" (lower first), then official before community, then folder and file name.
+await writeFile(`${OUT}/index.json`, JSON.stringify(all.sort((a, b) => a.order - b.order || 0).map((x) => x.t)));
 console.log(`Built ${all.length} templates into ${OUT}/`);
