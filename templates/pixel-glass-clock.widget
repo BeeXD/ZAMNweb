@@ -1,0 +1,124 @@
+{
+  "order": 10,
+  "name": "Pixel Glass Clock",
+  "description": "Glassmorphic scalloped analog clock with curved date and orbiting seconds dot.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "live",
+  "refreshMinutes": 15,
+  "transparent": true,
+  "allowNetwork": false
+}
+=== html
+<div class="widget" data-action="refresh">
+  <svg viewBox="0 0 200 200" class="clock" aria-label="Pixel Glass Clock">
+    <defs>
+      <linearGradient id="glassGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#c6c2be" stop-opacity="0.72" />
+        <stop offset="50%" stop-color="#9e9994" stop-opacity="0.58" />
+        <stop offset="100%" stop-color="#7c7570" stop-opacity="0.72" />
+      </linearGradient>
+
+      <linearGradient id="rimGrad" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+        <stop offset="45%" stop-color="#ffffff" stop-opacity="0.18" />
+        <stop offset="75%" stop-color="#ffffff" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.58" />
+      </linearGradient>
+
+      <filter id="innerGlow" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur" />
+        <feComposite in="blur" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="innerShadow" />
+        <feFlood flood-color="#ffffff" flood-opacity="0.45" />
+        <feComposite in2="innerShadow" operator="in" />
+        <feComposite in2="SourceGraphic" operator="over" />
+      </filter>
+
+      <path id="dateArc" d="M 46,72 A 64,64 0 0,1 154,72" />
+    </defs>
+
+    <path id="scallop" filter="url(#innerGlow)" fill="url(#glassGrad)" stroke="url(#rimGrad)" stroke-width="1.6" />
+
+    <text class="date-text">
+      <textPath href="#dateArc" startOffset="50%" text-anchor="middle" id="dateLabel">MON 30</textPath>
+    </text>
+
+    <circle id="secDot" cx="100" cy="24" r="7.5" fill="#d96320" />
+
+    <line id="hourHand" x1="100" y1="100" x2="100" y2="56" stroke="#3c1b09" stroke-width="14" stroke-linecap="round" />
+
+    <line id="minHand" x1="100" y1="100" x2="100" y2="34" stroke="#b54408" stroke-width="14" stroke-linecap="round" />
+  </svg>
+</div>
+=== css
+.widget {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clock {
+  width: 94vmin;
+  height: 94vmin;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+
+.date-text {
+  fill: #2d1407;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+=== js
+var Android = window.Android || {
+  getBattery: function () { return 76; },
+  isCharging: function () { return false; },
+  getTime: function () { return Date.now(); },
+  getState: function () { return this._s || ''; },
+  setState: function (v) { this._s = v; return true; }
+};
+
+(function buildScallop() {
+  var cx = 100, cy = 100;
+  var baseR = 88, amp = 5.4, lobes = 12, steps = 240;
+  var pts = [];
+  for (var i = 0; i < steps; i++) {
+    var a = (i / steps) * Math.PI * 2;
+    var r = baseR + amp * Math.cos(lobes * a);
+    var x = cx + r * Math.cos(a);
+    var y = cy + r * Math.sin(a);
+    pts.push((i === 0 ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2));
+  }
+  document.getElementById('scallop').setAttribute('d', pts.join(' ') + ' Z');
+})();
+
+var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+var now = new Date(Android.getTime());
+
+document.getElementById('dateLabel').textContent =
+  DAYS[now.getDay()] + ' ' + now.getDate();
+
+var hours = now.getHours() % 12;
+var minutes = now.getMinutes();
+var seconds = now.getSeconds();
+
+var hourDeg = (hours + minutes / 60) * 30;
+var minDeg = (minutes + seconds / 60) * 6;
+var secDeg = seconds * 6;
+
+document.getElementById('hourHand').setAttribute('transform', 'rotate(' + hourDeg.toFixed(1) + ' 100 100)');
+document.getElementById('minHand').setAttribute('transform', 'rotate(' + minDeg.toFixed(1) + ' 100 100)');
+
+var secRad = (secDeg - 90) * (Math.PI / 180);
+var dotTrackR = 73.5 + 4.2 * Math.cos(12 * (secDeg * Math.PI / 180));
+var dotX = 100 + dotTrackR * Math.cos(secRad);
+var dotY = 100 + dotTrackR * Math.sin(secRad);
+var secDot = document.getElementById('secDot');
+secDot.setAttribute('cx', dotX.toFixed(2));
+secDot.setAttribute('cy', dotY.toFixed(2));
