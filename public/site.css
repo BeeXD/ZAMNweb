@@ -268,3 +268,117 @@ pre {
 .policy ul { padding-left: 1.2em; }
 .policy li { margin-bottom: 8px; }
 .policy a, footer a { color: inherit; text-underline-offset: 3px; }
+
+/* Developer guide: contents on the left (wide screens), reading column, live examples. */
+.crumbs { margin: -32px 0 24px; font-size: 15px; font-weight: 600; }
+.crumbs a { color: var(--ink-2); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); }
+.intro-links { margin: -16px 0 32px; font-weight: 600; }
+.intro-links a { color: inherit; text-underline-offset: 3px; }
+
+.guide-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 960px) { .guide-body { grid-template-columns: 200px minmax(0, 1fr); } }
+
+.toc ol { margin: 0; padding: 0; list-style: none; counter-reset: toc; font-size: 15px; }
+.toc li { counter-increment: toc; }
+.toc a { display: block; padding: 4px 0; color: var(--ink-2); text-decoration: none; }
+.toc a::before { content: counter(toc) ". "; }
+.toc a:hover { color: var(--ink); }
+@media (min-width: 960px) { .toc ol { position: sticky; top: 24px; } }
+@media (max-width: 959px) { .toc ol { columns: 2; } }
+
+.doc { min-width: 0; }
+.doc section { scroll-margin-top: 16px; }
+.doc section + section { margin-top: 56px; }
+.doc h2 { margin: 0 0 14px; font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.025em; }
+.doc h3 { margin: 28px 0 8px; font-size: 21px; letter-spacing: -.01em; }
+.doc p, .doc li, .doc dd { max-width: 68ch; }
+.doc ul, .doc ol { padding-left: 1.3em; }
+.doc li { margin-bottom: 6px; }
+.doc a { color: inherit; text-underline-offset: 3px; }
+.doc :not(pre) > code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(14 14 16 / .07);
+  font-size: .88em;
+}
+.doc pre { max-height: none; }
+
+.doc table { width: 100%; max-width: 760px; margin: 16px 0 20px; border-collapse: collapse; font-size: 15px; }
+.doc th, .doc td { padding: 9px 12px 9px 0; border-bottom: 1px solid rgb(14 14 16 / .12); text-align: left; vertical-align: top; }
+.doc th { color: var(--ink-2); font-weight: 600; }
+.doc td:first-child { white-space: nowrap; font-weight: 600; }
+
+.note {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgb(139 107 255 / .12);
+  font-size: 15px;
+}
+
+.faq { display: block; }
+.faq dt { margin-top: 18px; color: var(--ink); font-weight: 700; }
+.faq dd { margin: 4px 0 0; font-weight: 400; }
+
+.demo { margin: 24px 0 28px; }
+.demo-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-end;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--wall);
+  color: var(--on-wall);
+}
+.demo-size { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.demo-frame { position: relative; }
+.demo-frame iframe {
+  width: calc(var(--c) * var(--cell) + (var(--c) - 1) * var(--gx));
+  height: calc(var(--r) * var(--cell) + (var(--r) - 1) * var(--gy));
+}
+.tap-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  pointer-events: none;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.tap-grid i { position: relative; outline: 1px dashed rgb(212 255 63 / .55); }
+.tap-grid i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #d4ff3f;
+  box-shadow: 0 0 0 2px rgb(14 14 16 / .6);
+}
+.hide-grid .tap-grid { display: none; }
+.demo figcaption { margin-top: 12px; }
+.chip {
+  padding: 6px 14px;
+  border: 1px solid rgb(14 14 16 / .2);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-code { margin-top: 12px; }
+.demo-code details:first-child { border-top: 1px solid rgb(14 14 16 / .12); }
+
+@media (max-width: 560px) {
+  .crumbs { margin-top: -12px; }
+  /* Cells sized so a 4-wide example fits: page padding 32 + stage padding 32 + 3 gaps of 12. */
+  .demo-stage { --cell: calc((100vw - 104px) / 4); padding: 20px 16px; gap: 20px; }
+  .doc h2 { font-size: 27px; }
+  .doc td:first-child { white-space: normal; }
+}

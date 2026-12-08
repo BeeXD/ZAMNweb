@@ -9,6 +9,15 @@ node build.mjs        # templates/*.widget -> public/templates/*.json
 node serve.mjs        # http://localhost:8080 (emulator: http://10.0.2.2:8080)
 ```
 
+## Developer guide
+
+`public/guide.html` (https://beexd.github.io/ZAMNweb/guide.html) is the official guide to building
+widgets. Its examples are live: each `<figure class="demo">` holds its widget's code in
+`<script type="text/plain" data-part="html|css|js">` tags, which `guide.js` runs at the sizes in
+`data-sizes` and prints underneath, so the code shown is the code running. `runtime.js` runs widget
+code the way the app does, for both the gallery and the guide. When the app's behaviour changes,
+update the guide and `AI_PROMPT.md` with it.
+
 ## Community widgets
 
 Anyone can add widgets with a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md). They live in

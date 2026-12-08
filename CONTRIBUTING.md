@@ -40,6 +40,8 @@ for you: the author is your folder name, and community widgets are listed after 
 
 ## 2. Build it the way the app does
 
+The [developer guide](https://beexd.github.io/ZAMNweb/guide.html) explains everything below with live examples.
+
 - Make it fit any size: the outer element is `position:absolute; inset:0`, and sizes use `%`,
   `vmin` or `clamp()`. Users resize widgets from 1×1 up.
 - Tap actions, saved state, live clocks (`data-clock`), countdowns (`data-countdown`), animation

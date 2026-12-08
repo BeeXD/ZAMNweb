@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer guide · ZamnLAUNCHER</title>
+<meta name="description" content="How to build home-screen widgets for ZamnLAUNCHER with HTML, CSS and JS: layout, buttons, saved state, clocks, animation, live data and publishing.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap guide">
+  <nav class="crumbs"><a href="./">← All widgets</a></nav>
+  <header class="intro">
+    <h1>Developer guide</h1>
+    <p>How to build home-screen widgets for ZamnLAUNCHER with HTML, CSS and JS: layout, buttons, saved state, clocks, animation and live data. The examples on this page are running, so you can tap them.</p>
+  </header>
+
+  <div class="guide-body">
+    <aside class="toc" aria-label="Contents">
+      <ol>
+        <li><a href="#start">Quick start</a></li>
+        <li><a href="#how">How your code runs</a></li>
+        <li><a href="#size">Fit every size</a></li>
+        <li><a href="#buttons">Buttons and taps</a></li>
+        <li><a href="#state">Saving state</a></li>
+        <li><a href="#phone">Phone data</a></li>
+        <li><a href="#modes">Static, animated, live</a></li>
+        <li><a href="#clocks">Clocks and countdowns</a></li>
+        <li><a href="#network">Using the internet</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#test">Testing</a></li>
+        <li><a href="#publish">Publishing</a></li>
+        <li><a href="#limits">Limits</a></li>
+        <li><a href="#trouble">Troubleshooting</a></li>
+      </ol>
+    </aside>
+
+    <article class="doc">
+
+<section id="start">
+<h2>1. Quick start</h2>
+<ol>
+  <li>In ZamnLAUNCHER, tap <strong>New widget</strong> and pick <strong>Blank</strong>, or any template close to your idea.</li>
+  <li>Write your code in the <strong>HTML</strong>, <strong>CSS</strong> and <strong>JS</strong> tabs. The preview above them updates as you type, and its buttons work.</li>
+  <li>Choose the mode and other options in the <strong>Settings</strong> tab.</li>
+  <li>Tap <strong>+</strong> at the top to put it on your home screen. After later changes, tap <strong>⟳</strong> (Save &amp; refresh widgets) to update the home-screen copies.</li>
+</ol>
+<p>No time to write code? Copy the <a href="https://github.com/BeeXD/ZAMNweb/blob/main/AI_PROMPT.md">AI prompt</a> (the app's guide has a <strong>Copy AI prompt</strong> button too), paste it into ChatGPT or Claude, describe your widget at the end, and paste the code it sends back into the three tabs.</p>
+</section>
+
+<section id="how">
+<h2>2. How your code runs</h2>
+<p>A widget is a <strong>picture</strong> of a web page. The app loads your code in a hidden browser at the widget's exact pixel size, takes a snapshot, and puts that on the home screen. Your three tabs are joined into one page:</p>
+<pre><code>&lt;html&gt;&lt;head&gt;
+  &lt;style&gt;html,body{margin:0;width:100%;height:100%;overflow:hidden}&lt;/style&gt;
+  &lt;style&gt;  your CSS  &lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;
+  your HTML
+  &lt;script&gt;  your JS  &lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>Some rules follow from this:</p>
+<ul>
+  <li>Write body content only in the HTML tab: no <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> or <code>&lt;script&gt;</code> tags.</li>
+  <li>Your JS runs <strong>once per picture</strong>, at the end of the body. Timers, intervals and event listeners stop when the snapshot is taken.</li>
+  <li>There's no hover, scrolling or text input on the home screen. Taps work only through <a href="#buttons"><code>data-action</code></a>.</li>
+  <li>The page background is transparent, so draw your own card, for example with a background colour and a border radius of about 20px.</li>
+  <li>The picture is redrawn when the widget is added, resized or tapped, when you tap ⟳ in the editor, and on a schedule in <a href="#modes">Live data mode</a>.</li>
+</ul>
+<p>Tapping a part of the widget that has no action opens it <strong>full screen</strong>, where it runs as a real page and its buttons work as usual.</p>
+</section>
+
+<section id="size">
+<h2>3. Fit every size</h2>
+<p>People resize widgets, anywhere from 1×1 cells up to 4×4 or more, in any shape. A layout made for one size is cut off or lost at another. Here is one widget's code running at three sizes:</p>
+
+<figure class="demo" data-id="sizes" data-name="Steps" data-sizes="1x1 2x2 4x2">
+<script type="text/plain" data-part="html">
+<div class="card">
+  <div class="num">8,412</div>
+  <div class="label">steps today</div>
+</div>
+</script>
+<script type="text/plain" data-part="css">
+.card{position:absolute;inset:0;box-sizing:border-box;padding:8vmin;border-radius:22px;
+  background:#d4ff3f;color:#0e0e10;font-family:system-ui,sans-serif;
+  display:flex;flex-direction:column;justify-content:center}
+.num{font-size:clamp(16px,24vmin,64px);font-weight:800;line-height:1;white-space:nowrap}
+.label{font-size:clamp(9px,8vmin,18px);font-weight:600;opacity:.7;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</script>
+</figure>
+
+<ul>
+  <li>Make the outer element <code>position:absolute; inset:0</code> so it fills the widget.</li>
+  <li>Size everything with <code>%</code>, <code>vw</code>, <code>vh</code>, <code>vmin</code> or <code>clamp()</code>, never fixed pixel layouts. <code>vmin</code> follows the shorter side, so text keeps fitting when the widget is wide and short.</li>
+  <li>Give font sizes a floor and a ceiling: <code>clamp(9px, 8vmin, 18px)</code>.</li>
+  <li>Stop text from wrapping into the next line with <code>white-space:nowrap</code> and <code>text-overflow:ellipsis</code>.</li>
+  <li>Nothing can scroll, so whatever overflows is cut off.</li>
+</ul>
+</section>
+
+<section id="buttons">
+<h2>4. Buttons and taps</h2>
+<p>Give an element a <code>data-action</code> attribute to make it tappable on the home screen:</p>
+<table>
+  <thead><tr><th>Value</th><th>What a tap does</th></tr></thead>
+  <tbody>
+    <tr><td><code>tap:NAME</code></td><td>A custom button. Redraws the widget with <code>window.zamnTap</code> set to <code>NAME</code>. NAME is 1–32 letters, digits, <code>_</code> or <code>-</code>.</td></tr>
+    <tr><td><code>refresh</code></td><td>Redraws the widget now, for example to fetch new data.</td></tr>
+    <tr><td><code>url:https://…</code></td><td>Opens the link in the browser. http and https only.</td></tr>
+    <tr><td><code>open-app</code></td><td>Opens ZamnLAUNCHER.</td></tr>
+    <tr><td><em>no action</em></td><td>Opens the widget full screen.</td></tr>
+  </tbody>
+</table>
+
+<h3>Custom buttons</h3>
+<p>A tap on a <code>tap:</code> button redraws the whole widget, and while that picture is drawn, <code>window.zamnTap</code> holds the button's name. Every other draw sees <code>null</code>. Your script reads it, updates its <a href="#state">saved state</a>, and draws the result. Try it:</p>
+
+<figure class="demo" data-id="counter" data-name="Counter" data-sizes="2x2" data-grid>
+<script type="text/plain" data-part="html">
+<div class="w">
+  <div class="n" id="n">0</div>
+  <div class="row">
+    <div class="btn" data-action="tap:minus">−</div>
+    <div class="btn" data-action="tap:plus">+</div>
+  </div>
+</div>
+</script>
+<script type="text/plain" data-part="css">
+.w{position:absolute;inset:0;border-radius:22px;background:#1d1a2e;color:#fff;
+  font-family:system-ui,sans-serif;display:flex;flex-direction:column}
+.n{flex:1;display:grid;place-items:center;font-size:min(30vmin,22vw);font-weight:800}
+.row{height:50%;display:flex;gap:4%;padding:0 6% 6%;box-sizing:border-box}
+.btn{flex:1;display:grid;place-items:center;border-radius:16px;background:#8b6bff;
+  font-size:min(20vmin,14vw);font-weight:800}
+</script>
+<script type="text/plain" data-part="js">
+var Android = window.Android || { getState: function(){return this._s||''}, setState: function(v){this._s=v; return true} };
+var s = JSON.parse(Android.getState() || '{"n":0}');
+if (window.zamnTap === 'plus') s.n++;
+if (window.zamnTap === 'minus') s.n = Math.max(0, s.n - 1);
+Android.setState(JSON.stringify(s));
+document.getElementById('n').textContent = s.n;
+</script>
+<figcaption><button class="chip" data-toggle-grid>Hide tap grid</button></figcaption>
+</figure>
+
+<h3>The tap grid</h3>
+<p>The home screen can't see inside a picture, so ZamnLAUNCHER lays a <strong>4×4 grid</strong> of tap zones over the widget, shown dashed above. Each zone does what the element at its <strong>centre dot</strong> does. So:</p>
+<ul>
+  <li>A widget has at most <strong>16 tap zones</strong>.</li>
+  <li>A button must cover the centre of at least one zone. The centres are at 12.5%, 37.5%, 62.5% and 87.5% across and down.</li>
+  <li>Big buttons work best, such as two half-width buttons along the bottom, as in the counter. A button too small to cover any centre still gets the zone under its own middle, if no other element has claimed that zone.</li>
+  <li>When elements overlap at a centre, the smallest one wins.</li>
+</ul>
+<p class="note">In the editor preview and full screen, buttons are real elements and respond exactly where you tap. Check the grid on the home screen.</p>
+</section>
+
+<section id="state">
+<h2>5. Saving state</h2>
+<p>Nothing survives between pictures except what you save. <code>Android.getState()</code> returns the saved string, or <code>""</code> the first time. <code>Android.setState(string)</code> saves up to 16 KB and returns <code>false</code> if the string is too long. Store JSON:</p>
+<pre><code>var s = JSON.parse(Android.getState() || '{"n":0}');
+if (window.zamnTap === 'plus') s.n++;
+Android.setState(JSON.stringify(s));</code></pre>
+<ul>
+  <li>Each widget on the home screen has its own state, so two copies of a counter count separately. Removing a widget deletes its state.</li>
+  <li>The editor preview has its own state too, so testing there doesn't change your home-screen widgets.</li>
+  <li>To make your code also work in a normal browser, start with a stand-in, as the examples here do: <code>var Android = window.Android || { … }</code>.</li>
+</ul>
+</section>
+
+<section id="phone">
+<h2>6. Phone data</h2>
+<table>
+  <thead><tr><th>Call</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><code>Android.getBattery()</code></td><td>Battery level, 0–100</td></tr>
+    <tr><td><code>Android.isCharging()</code></td><td><code>true</code> or <code>false</code></td></tr>
+    <tr><td><code>Android.getTime()</code></td><td>Epoch milliseconds (<code>new Date()</code> works too)</td></tr>
+    <tr><td><code>Android.getState()</code>, <code>setState(s)</code></td><td>See <a href="#state">Saving state</a></td></tr>
+  </tbody>
+</table>
+<p>This one is a <code>refresh</code> button as a whole, so tapping it redraws it with the current level. On this site the battery always reads 76%.</p>
+
+<figure class="demo" data-id="battery" data-name="Battery" data-sizes="2x1">
+<script type="text/plain" data-part="html">
+<div class="w" data-action="refresh">
+  <div class="pct" id="pct">--%</div>
+  <div class="sub" id="sub">Battery</div>
+</div>
+</script>
+<script type="text/plain" data-part="css">
+.w{position:absolute;inset:0;box-sizing:border-box;padding:0 8vw;border-radius:22px;
+  background:#0f2a1d;color:#d9ffe9;font-family:system-ui,sans-serif;
+  display:flex;align-items:center;gap:6vw}
+.pct{font-size:min(42vh,18vw);font-weight:800}
+.sub{font-size:min(14vh,6vw);opacity:.75}
+</script>
+<script type="text/plain" data-part="js">
+var Android = window.Android || { getBattery: function(){return 76}, isCharging: function(){return false} };
+document.getElementById('pct').textContent = Android.getBattery() + '%';
+document.getElementById('sub').textContent = Android.isCharging() ? 'Charging' : 'On battery';
+</script>
+</figure>
+</section>
+
+<section id="modes">
+<h2>7. Static, animated, live</h2>
+<p>Pick a mode in the Settings tab.</p>
+
+<h3>Static</h3>
+<p>One picture, redrawn only when something happens, such as a tap or a resize. This suits most widgets, including clocks (see <a href="#clocks">Clocks</a>) and anything with buttons.</p>
+
+<h3>Animated</h3>
+<p>The app captures 2–48 frames and loops them, 30–1000 ms apart. Use CSS animations with <code>animation-iteration-count: infinite</code>. For each frame, the app pauses every animation and moves it to that point in its loop, so the loop is always seamless.</p>
+
+<figure class="demo" data-id="pulse" data-name="Pulse" data-sizes="2x2">
+<script type="text/plain" data-part="html">
+<div class="w"><div class="dot"></div><div class="ring"></div></div>
+</script>
+<script type="text/plain" data-part="css">
+.w{position:absolute;inset:0;border-radius:22px;background:#2a0f1f;
+  display:grid;place-items:center;overflow:hidden}
+.dot,.ring{grid-area:1/1;width:24vmin;height:24vmin;border-radius:50%}
+.dot{background:#ff7ac6}
+.ring{border:2px solid #ff7ac6;animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{to{transform:scale(3.2);opacity:0}}
+</script>
+</figure>
+
+<p>For canvas or other JS drawing, define <code>window.__frame</code>. The app calls it once per frame, with <code>n</code> from 0 up to <code>total - 1</code>:</p>
+<pre><code>window.__frame = function (n, total) {
+  var t = n / total; // 0 up to just under 1
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillRect(t * w, h / 2 - 10, 20, 20);
+};
+window.__frame(0, 12); // nothing calls it in a browser, so draw a first frame yourself</code></pre>
+<p>Frames take memory. On big widgets the app lowers their resolution or drops frames to stay within Android's limits. 24 frames or fewer looks good at any size.</p>
+
+<h3>Live data</h3>
+<p>Redrawn every 1–240 minutes, and whenever its <code>refresh</code> button is tapped. Intervals of 15 minutes or more keep running while the phone sleeps. Shorter ones refresh only while the screen is on, and catch up when it comes back on, so they never wake the phone. Use this mode for anything that fetches data or changes over the day.</p>
+</section>
+
+<section id="clocks">
+<h2>8. Clocks and countdowns</h2>
+<p>A picture can't tick, but the launcher can draw a real clock on top of it. Put <code>data-clock</code> on a plain text element:</p>
+
+<figure class="demo" data-id="clock" data-name="Clock" data-sizes="4x2">
+<script type="text/plain" data-part="html">
+<div class="w">
+  <div class="time" data-clock="time" id="t">12:00</div>
+  <div class="date" data-clock="EEEE, MMM d" id="d">Monday, Jan 1</div>
+</div>
+</script>
+<script type="text/plain" data-part="css">
+.w{position:absolute;inset:0;box-sizing:border-box;padding:0 8vw;border-radius:22px;
+  background:#101826;color:#fff;font-family:system-ui,sans-serif;
+  display:flex;flex-direction:column;justify-content:center}
+.time{font-size:min(36vh,22vw);font-weight:800;line-height:1.05}
+.date{font-size:min(12vh,7vw);opacity:.75}
+</script>
+<script type="text/plain" data-part="js">
+// Sample text, so the layout is right. On the home screen the launcher draws real
+// clocks over both elements; this only matters in a browser and the editor.
+var now = new Date();
+document.getElementById('t').textContent = now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+document.getElementById('d').textContent = now.toLocaleDateString([], {weekday: 'long', month: 'short', day: 'numeric'});
+</script>
+</figure>
+
+<table>
+  <thead><tr><th><code>data-clock</code></th><th>Shows</th></tr></thead>
+  <tbody>
+    <tr><td><code>time</code></td><td>The time, following the phone's 12/24-hour setting</td></tr>
+    <tr><td><code>HH:mm</code> / <code>h:mm a</code></td><td>24-hour / 12-hour time</td></tr>
+    <tr><td><code>HH:mm:ss</code></td><td>With seconds, ticking every second</td></tr>
+    <tr><td><code>EEEE, MMM d</code></td><td>Monday, Jan 1</td></tr>
+    <tr><td><code>d MMMM yyyy</code></td><td>1 January 2027</td></tr>
+  </tbody>
+</table>
+<p>Any Android date pattern works: letters, digits, spaces and <code>: , . / ' -</code>, up to 40 characters.</p>
+
+<h3>Countdowns</h3>
+<p>Set <code>data-countdown</code> to an end time in epoch milliseconds, and the launcher shows a countdown that ticks every second (<code>4:59</code>, <code>1:05:00</code>). Set it from JS, only while the end is in the future, and show your own text after that:</p>
+<pre><code>if (s.end &gt; Date.now()) t.setAttribute('data-countdown', s.end);
+else t.textContent = "Time's up";</code></pre>
+<p>The <a href="./?t=timer">Timer template</a> is a complete example, with +1 min, +5 min and Reset buttons.</p>
+
+<h3>Rules</h3>
+<ul>
+  <li>At most two per widget, clocks and countdowns together.</li>
+  <li>The clock uses the element's colour, boldness and left, centre or right alignment, and shrinks to fit the element's box.</li>
+  <li>The element is hidden in the picture, so put the attribute on the text itself, never on a card or background. Fill it with sample text like "12:00" so the layout is right.</li>
+  <li>A clock widget can be Static: the launcher ticks it, so the picture never needs redrawing.</li>
+</ul>
+</section>
+
+<section id="network">
+<h2>9. Using the internet</h2>
+<p>Network is off unless <strong>Allow network</strong> is on in Settings. Without it, load nothing from outside: no web fonts, image URLs or CDNs. Use system fonts, inline SVG, emoji, CSS shapes or <code>data:</code> URIs.</p>
+<p>With it on, use https, and put one promise in <code>window.zamnReady</code> straight away, at the top level of your script. The app waits up to 15 seconds for it before taking the picture:</p>
+<pre><code>window.zamnReady = fetch('https://api.open-meteo.com/v1/forecast?latitude=52.52&amp;longitude=13.41&amp;current=temperature_2m')
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function (d) {
+    document.getElementById('temp').textContent = Math.round(d.current.temperature_2m) + '°';
+  });</code></pre>
+<ul>
+  <li>If the promise rejects, the widget keeps its last good picture. So let errors throw instead of drawing an error message.</li>
+  <li>The page has no origin, so the API must allow cross-origin requests (<code>Access-Control-Allow-Origin: *</code>). Prefer free APIs that need no key, such as <a href="https://open-meteo.com/">Open-Meteo</a>.</li>
+  <li>If an API doesn't allow that, set <strong>Page address</strong> in Settings to the site's https address and fetch relative paths like <code>/api/…</code>. The widget then runs as that site and can read its data, so users see a warning before adding it.</li>
+  <li><strong>Never put a secret API key in a widget.</strong> Anyone who opens it can read the code.</li>
+  <li>Use Live data mode for fetched data, with an interval the API's limits allow.</li>
+</ul>
+</section>
+
+<section id="settings">
+<h2>10. Settings</h2>
+<table>
+  <thead><tr><th>In the app</th><th>In a <code>.widget</code> file</th><th></th></tr></thead>
+  <tbody>
+    <tr><td>Name</td><td><code>name</code></td><td>1–60 characters</td></tr>
+    <tr><td>Mode</td><td><code>mode</code></td><td><code>static</code>, <code>animated</code> or <code>live</code></td></tr>
+    <tr><td>Frames, interval</td><td><code>frameCount</code>, <code>frameIntervalMs</code></td><td>Animated: 2–48 frames, 30–1000 ms</td></tr>
+    <tr><td>Refresh every</td><td><code>refreshMinutes</code></td><td>Live data: 1–240 minutes</td></tr>
+    <tr><td>Transparent background</td><td><code>transparentBackground</code></td><td>On by default. Off puts the page on white.</td></tr>
+    <tr><td>Allow network</td><td><code>allowNetwork</code></td><td>Off by default</td></tr>
+    <tr><td>Page address</td><td><code>baseUrl</code></td><td>An https address. Needs Allow network.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="test">
+<h2>11. Testing</h2>
+<ul>
+  <li><strong>Editor preview:</strong> updates as you type, and its buttons and saved state work. Change its width and height in cells (W and H) to try every size.</li>
+  <li><strong>Test render:</strong> makes the same picture the home screen gets, at the chosen size. Use it to check clocks, animation frames and network loading.</li>
+  <li><strong>Home screen:</strong> the final check for the tap grid and live clocks. Resize the widget there too.</li>
+  <li><strong>Browser:</strong> with the <code>window.Android</code> stand-in from <a href="#state">Saving state</a>, your code runs in any browser. A checkout of the <a href="https://github.com/BeeXD/ZAMNweb">template repo</a> runs this site locally with <code>node serve.mjs</code>, so you can see your widget next to the others.</li>
+</ul>
+</section>
+
+<section id="publish">
+<h2>12. Publishing</h2>
+<p>Anyone can add a widget to this site and the app's Template gallery, credited to their GitHub username. People find it by searching <code>@yourname</code>.</p>
+<ol>
+  <li>Fork <a href="https://github.com/BeeXD/ZAMNweb">BeeXD/ZAMNweb</a>.</li>
+  <li>Add <code>templates/community/&lt;your-github-username&gt;/&lt;name&gt;.widget</code>: a JSON block of <a href="#settings">settings</a>, then your code.
+<pre><code>{
+  "name": "Counter",
+  "description": "Plus and minus buttons that remember the count.",
+  "size": { "cols": 2, "rows": 2 },
+  "mode": "static"
+}
+=== html
+&lt;div class="w"&gt;…&lt;/div&gt;
+=== css
+.w{position:absolute;inset:0}
+=== js
+var s = JSON.parse(Android.getState() || '{"n":0}');</code></pre></li>
+  <li>Run <code>node build.mjs</code> to check it, then open a pull request. A maintainer reviews it, and once it's merged it's live within minutes. No app update is needed.</li>
+</ol>
+<p>The full steps and what gets merged are in <a href="https://github.com/BeeXD/ZAMNweb/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+</section>
+
+<section id="limits">
+<h2>13. Limits</h2>
+<table>
+  <tbody>
+    <tr><td>Code</td><td>256 KB for HTML, CSS and JS together</td></tr>
+    <tr><td>Saved state</td><td>16 KB per widget</td></tr>
+    <tr><td>Tap zones</td><td>16 (a 4×4 grid)</td></tr>
+    <tr><td>Button names</td><td>1–32 letters, digits, <code>_</code> or <code>-</code></td></tr>
+    <tr><td>Clocks and countdowns</td><td>2 per widget</td></tr>
+    <tr><td>Animation</td><td>2–48 frames, 30–1000 ms apart, and less resolution on big widgets</td></tr>
+    <tr><td>Live data</td><td>Every 1–240 minutes; under 15 only while the screen is on</td></tr>
+    <tr><td>Waiting for <code>zamnReady</code></td><td>15 seconds with network on</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="trouble">
+<h2>14. Troubleshooting</h2>
+<dl class="faq">
+  <dt>The widget is blank.</dt>
+  <dd>Check for a JS error in the preview, and that the outer element has a size (<code>position:absolute; inset:0</code>). Without Allow network, outside fonts and images don't load.</dd>
+  <dt>A button doesn't respond on the home screen.</dt>
+  <dd>It doesn't cover any zone's centre dot, or a smaller element at that dot takes the tap. See <a href="#buttons">the tap grid</a>.</dd>
+  <dt>Text is cut off at small sizes.</dt>
+  <dd>Use <code>vmin</code> and <code>clamp()</code> for font sizes, and <code>white-space:nowrap</code> with an ellipsis.</dd>
+  <dt>The count resets after every tap.</dt>
+  <dd>Save it with <code>Android.setState</code> and read it back with <code>getState</code> at the top of your script.</dd>
+  <dt>The clock doesn't tick.</dt>
+  <dd>Put <code>data-clock</code> on the text element itself, at most two per widget, and check the pattern uses only allowed characters.</dd>
+  <dt>Live data never updates.</dt>
+  <dd>Turn on Allow network, assign <code>window.zamnReady</code> at the top level, and check that the API allows cross-origin requests. A rejected promise keeps the old picture.</dd>
+  <dt>The animation is blurry or has fewer frames than I set.</dt>
+  <dd>The widget is big for that many frames. Use fewer frames, or a smaller widget.</dd>
+</dl>
+</section>
+
+    </article>
+  </div>
+
+  <footer>
+    <p><a href="./">All widgets</a> · <a href="https://github.com/BeeXD/ZAMNweb/blob/main/CONTRIBUTING.md">Add your widget</a> · <a href="privacy.html">Privacy policy</a></p>
+  </footer>
+</div>
+
+<script src="runtime.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>
